@@ -60,10 +60,10 @@ class StoreCompanyRequest extends FormRequest
             // Agregar reglas de validación para cada documento obligatorio
             foreach ($requiredDocuments as $document) {
                 $documentId = $document->id;
-                
+
                 // Verificar si es documento de múltiples archivos
                 $isMultiple = $this->isMultipleFileDocument($documentId);
-                
+
                 if ($isMultiple) {
                     // Para documentos múltiples: requerir al menos un archivo
                     $rules["documents.{$documentId}"] = 'required|array|min:1';
@@ -88,7 +88,8 @@ class StoreCompanyRequest extends FormRequest
     private function isMultipleFileDocument($documentId)
     {
         // Solo "Contratos de Mantenimiento" (ID: 45) permite múltiples archivos
-        return $documentId == 45;
+//        return $documentId == 45;
+        return in_array($documentId, config('documed.document_multiples'));
     }
 
     /**
@@ -131,10 +132,10 @@ class StoreCompanyRequest extends FormRequest
             foreach ($requiredDocuments as $document) {
                 $documentId = $document->id;
                 $documentName = $document->name;
-                
+
                 // Verificar si es documento de múltiples archivos
                 $isMultiple = $this->isMultipleFileDocument($documentId);
-                
+
                 if ($isMultiple) {
                     // Mensajes para documentos múltiples
                     $messages["documents.{$documentId}.required"] = "Debe subir al menos un archivo para: {$documentName}";
@@ -196,10 +197,10 @@ class StoreCompanyRequest extends FormRequest
 
                 if (isset($files[$documentId])) {
                     $documentFiles = $files[$documentId];
-                    
+
                     // Verificar si es documento de múltiples archivos
                     $isMultiple = $this->isMultipleFileDocument($documentId);
-                    
+
                     if ($isMultiple && is_array($documentFiles)) {
                         // Para documentos múltiples: verificar que al menos uno sea válido
                         foreach ($documentFiles as $file) {
@@ -226,7 +227,7 @@ class StoreCompanyRequest extends FormRequest
             if (!empty($missingDocuments)) {
                 $errorMessage = 'Faltan los siguientes documentos obligatorios: ' . implode(', ', $missingDocuments);
                 $validator->errors()->add('documents', $errorMessage);
-                
+
                 Log::warning('Documentos obligatorios faltantes en request:', $missingDocuments);
             } else {
                 Log::info('Todos los documentos obligatorios están presentes');

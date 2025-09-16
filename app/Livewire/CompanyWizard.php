@@ -14,12 +14,12 @@ class CompanyWizard extends Component
     // Control de pasos
     public $currentStep = 1;
     public $totalSteps = 3;
-    
+
     // PASO 1: Solo datos básicos mínimos
     public $company_name = '';
     public $legal_representative_dni = '';
     public $rn_owner = '';
-    
+
     // PASO 2: Documentos
     public $basicDocuments = [];
     public $uploadedFiles = [];
@@ -67,14 +67,14 @@ class CompanyWizard extends Component
     {
         // LÍNEA DE DEBUG
         logger('nextStep called - currentStep: ' . $this->currentStep);
-        
+
         $this->validateCurrentStep();
-        
+
         if ($this->currentStep < $this->totalSteps) {
             $this->currentStep++;
         }
-        
-        // OTRA LÍNEA DE DEBUG  
+
+        // OTRA LÍNEA DE DEBUG
         logger('nextStep finished - currentStep now: ' . $this->currentStep);
     }
 
@@ -119,14 +119,14 @@ class CompanyWizard extends Component
     public function validateRequiredDocuments()
     {
         $this->missingRequiredDocuments = [];
-        
+
         foreach ($this->requiredDocuments as $documentId) {
             $hasFile = false;
-            
+
             // Verificar si tiene archivo subido
             if (isset($this->uploadedFiles[$documentId])) {
                 $files = $this->uploadedFiles[$documentId];
-                
+
                 if ($this->isMultipleFileDocument($documentId)) {
                     // Para documentos múltiples, verificar que al menos uno esté subido
                     if (is_array($files)) {
@@ -145,19 +145,19 @@ class CompanyWizard extends Component
                     }
                 }
             }
-            
+
             // Si no tiene archivo, agregar a la lista de faltantes
             if (!$hasFile) {
                 $document = $this->basicDocuments->find($documentId);
                 $this->missingRequiredDocuments[] = $document ? $document->name : "Documento ID: {$documentId}";
             }
         }
-        
+
         // Si hay documentos faltantes, mostrar error
         if (!empty($this->missingRequiredDocuments)) {
             $errorMessage = 'Debe subir los siguientes documentos obligatorios: ' . implode(', ', $this->missingRequiredDocuments);
             $this->addError('uploadedFiles', $errorMessage);
-            
+
             // Lanzar excepción para detener el proceso
             throw new \Illuminate\Validation\ValidationException(
                 validator([], []),
@@ -170,13 +170,13 @@ class CompanyWizard extends Component
     public function getMissingRequiredDocumentsProperty()
     {
         $missing = [];
-        
+
         foreach ($this->requiredDocuments as $documentId) {
             $hasFile = false;
-            
+
             if (isset($this->uploadedFiles[$documentId])) {
                 $files = $this->uploadedFiles[$documentId];
-                
+
                 if ($this->isMultipleFileDocument($documentId)) {
                     if (is_array($files)) {
                         foreach ($files as $file) {
@@ -193,7 +193,7 @@ class CompanyWizard extends Component
                     }
                 }
             }
-            
+
             if (!$hasFile) {
                 $document = $this->basicDocuments->find($documentId);
                 if ($document) {
@@ -201,7 +201,7 @@ class CompanyWizard extends Component
                 }
             }
         }
-        
+
         return collect($missing);
     }
 
@@ -258,7 +258,8 @@ class CompanyWizard extends Component
                 $document = \App\Models\Document::find($documentId);
                 if (!$document) continue;
 
-                $isMultiple = ($documentId == 45); // Contratos de Mantenimiento
+//                $isMultiple = ($documentId == 45); // Contratos de Mantenimiento
+                $isMultiple = in_array($documentId, config('documed.document_multiples'));
 
                 if ($isMultiple && is_array($files)) {
                     // PROCESAR MÚLTIPLES ARCHIVOS
@@ -297,7 +298,7 @@ class CompanyWizard extends Component
 
         // Generar nombre único
         $safeName = 'doc_' . $documentId . '_' . $fileIndex . '_' . time() . '.' . $file->getClientOriginalExtension();
-        
+
         // Guardar archivo
         $path = $file->storeAs(
             'company_documents/' . $company->id,
@@ -329,6 +330,7 @@ class CompanyWizard extends Component
     public function isMultipleFileDocument($documentId)
     {
         // Solo "Contratos de Mantenimiento" (ID: 45) permite múltiples archivos
-        return $documentId == 45;
+//        return $documentId == 45;
+        return in_array($documentId, config('documed.document_multiples'));
     }
 }

@@ -102,6 +102,7 @@ class Company extends Model
     public function isMultipleFileDocument($documentId)
     {
         // Solo "Contratos de Mantenimiento" (ID: 45) permite múltiples archivos
-        return $documentId == 45;
+//        return $documentId == 45;
+        return in_array($documentId, config('documed.document_multiples'));
     }
 }

@@ -50,8 +50,9 @@ class Company extends Model
 
     public function documents(): BelongsToMany
     {
-        return $this->belongsToMany(Document::class)
-            ->withPivot('path', 'original_file_name', 'valid', 'valid_date', 'valid_user_id', 'comments', 'user_id', 'file_index')
+        return $this->belongsToMany(Document::class, 'company_document')
+            ->using(CompanyDocument::class) // <-- Usa el nuevo modelo pivote
+            ->withPivot('path', 'original_file_name', 'file_index', 'valid', 'valid_date', 'valid_user_id', 'comments')
             ->withTimestamps();
     }
 
